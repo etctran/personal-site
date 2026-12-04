@@ -16,7 +16,7 @@ export function reportHuman(nav: { sendBeacon?: (url: string, data: string) => b
     try {
       nav.sendBeacon?.(HUMAN_ENDPOINT, JSON.stringify({ how, path }))
       // and to Google Analytics, as a "pressed_enter" or "engaged" event
-      ;(globalThis as { dataLayer?: unknown[] }).dataLayer?.push({ event: how === 'enter' ? 'pressed_enter' : 'engaged' })
+      ;(globalThis as { gtag?: (...args: unknown[]) => void }).gtag?.('event', how === 'enter' ? 'pressed_enter' : 'engaged')
     } catch {
       /* reporting must never affect the page */
     }
