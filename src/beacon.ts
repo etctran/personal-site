@@ -15,8 +15,11 @@ export function reportHuman(nav: { sendBeacon?: (url: string, data: string) => b
     sent = true
     try {
       nav.sendBeacon?.(HUMAN_ENDPOINT, JSON.stringify({ how, path }))
-      // and to Google Analytics, as a "pressed_enter" or "engaged" event
-      ;(globalThis as { gtag?: (...args: unknown[]) => void }).gtag?.('event', how === 'enter' ? 'pressed_enter' : 'engaged')
+      // and to Google Analytics and Umami, as a "pressed_enter" or "engaged" event
+      const name = how === 'enter' ? 'pressed_enter' : 'engaged'
+      const g = globalThis as { gtag?: (...args: unknown[]) => void; umami?: { track: (event: string) => void } }
+      g.gtag?.('event', name)
+      g.umami?.track(name)
     } catch {
       /* reporting must never affect the page */
     }
